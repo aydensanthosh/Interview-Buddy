@@ -1,0 +1,123 @@
+.report-history {
+    min-width: 0;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    border: 1px solid #353535;
+    border-radius: 1rem;
+    background: #1d1d1d;
+
+    .history-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+
+        h2 {
+            margin-top: 0.3rem;
+            color: #f5f5f5;
+            font-size: 1.15rem;
+        }
+
+        > p {
+            color: #999;
+            font-size: 0.82rem;
+        }
+    }
+
+    .history-eyebrow {
+        color: #e1034d;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+    }
+
+    .history-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 0.65rem;
+    }
+
+    .history-item {
+        min-width: 0;
+        padding: 0.85rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        border: 1px solid #393939;
+        border-radius: 0.7rem;
+        background: #222;
+        color: #eee;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 160ms ease, background-color 160ms ease;
+
+        &:hover,
+        &.is-current {
+            border-color: #e1034d;
+            background: #292126;
+        }
+    }
+
+    .history-item-title {
+        overflow: hidden;
+        font-size: 0.87rem;
+        font-weight: 600;
+        line-height: 1.45;
+        text-overflow: ellipsis;
+    }
+
+    .history-item-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        color: #999;
+        font-size: 0.75rem;
+    }
+
+    .history-message {
+        color: #999;
+        font-size: 0.85rem;
+        line-height: 1.5;
+    }
+
+    .history-error {
+        color: #ff9db7;
+    }
+
+    &.is-compact {
+        padding: 0.9rem;
+        gap: 0.8rem;
+
+        .history-heading {
+            align-items: flex-start;
+
+            h2 {
+                font-size: 1rem;
+            }
+        }
+
+        .history-list {
+            max-height: 32vh;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .history-item-meta {
+            flex-wrap: wrap;
+        }
+    }
+}
+
+@media (max-width: 650px) {
+    .report-history {
+        .history-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+}

@@ -1,0 +1,59 @@
+.account-menu {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.account-name {
+    max-width: 12rem;
+    overflow: hidden;
+    color: #bcbcbc;
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-logout {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #494949;
+    border-radius: 0.65rem;
+    background: #222;
+    color: #eee;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
+
+    &:hover:not(:disabled) {
+        border-color: #e1034d;
+        background: rgba(225, 3, 77, 0.12);
+    }
+
+    &:disabled {
+        cursor: wait;
+        opacity: 0.65;
+    }
+}
+
+.account-error {
+    flex-basis: 100%;
+    color: #ff9db7;
+    font-size: 0.8rem;
+}
+
+.account-menu.is-compact {
+    justify-content: space-between;
+    gap: 0.45rem;
+
+    .account-name {
+        max-width: 7rem;
+        font-size: 0.75rem;
+    }
+
+    .account-logout {
+        padding: 0.45rem 0.55rem;
+        font-size: 0.72rem;
+    }
+}
