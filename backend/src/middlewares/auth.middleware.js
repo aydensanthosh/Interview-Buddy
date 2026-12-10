@@ -2,8 +2,21 @@ const jwt = require('jsonwebtoken');
 const blackListTokenModel = require('../models/blacklist.model');
 
 
+function extractToken(req) {
+    if (req.cookies?.token) {
+        return req.cookies.token;
+    }
+
+    const authHeader = req.get('authorization');
+    if (typeof authHeader === 'string' && authHeader.toLowerCase().startsWith('bearer ')) {
+        return authHeader.slice(7).trim() || null;
+    }
+
+    return null;
+}
+
 async function authUser(req, res, next){
-    const token = req.cookies.token;
+    const token = extractToken(req);
     
     if(!token){
         return res.status(401).json({message:"No token found in cookies"});
@@ -27,4 +40,4 @@ async function authUser(req, res, next){
 
 
 
-module.exports = {authUser};
+module.exports = {authUser, extractToken};

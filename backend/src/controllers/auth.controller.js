@@ -2,15 +2,26 @@ const userModel = require('../models/user.model');
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken');
 const blackListTokenModel = require('../models/blacklist.model');
+const { extractToken } = require('../middlewares/auth.middleware');
 
-function getAuthCookieOptions(req) {
-    const isSecure = req.secure || req.get('x-forwarded-proto') === 'https';
-    return {
+function getAuthCookieOptions(req, { includeMaxAge = false } = {}) {
+    const forwardedProto = req.get('x-forwarded-proto');
+    const proto = typeof forwardedProto === 'string'
+        ? forwardedProto.split(',')[0].trim().toLowerCase()
+        : '';
+    const isSecure = Boolean(req.secure || proto === 'https');
+    const options = {
         httpOnly: true,
         secure: isSecure,
         sameSite: isSecure ? 'none' : 'lax',
         path: '/',
     };
+
+    if (includeMaxAge) {
+        options.maxAge = 24 * 60 * 60 * 1000;
+    }
+
+    return options;
 }
 
 /**
@@ -21,7 +32,7 @@ function getAuthCookieOptions(req) {
  * @param {*} res 
  */
 async function regsiterUserController(req,res){
-const {username, email, password} = req.body;
+const {username, email, password} = req.body || {};
 
 if(!username || !email || !password){
     return res.status(400).json({
@@ -57,10 +68,11 @@ const token = jwt.sign({
     id:user._id,
     user:username}, process.env.JWT_SECRET_KEY,{expiresIn: "1d"})
 
-res.cookie("token", token, getAuthCookieOptions(req))
+res.cookie("token", token, getAuthCookieOptions(req, { includeMaxAge: true }))
 
 return res.status(201).json({
     Message:"User Registered Successfully!!",
+    token,
     user:{
         id:user.id,
         username:user.username,
@@ -75,7 +87,11 @@ return res.status(201).json({
  * @access Public
  */
 async function loginUserController(req,res){
-    const {email, password} = req.body;
+    const {email, password} = req.body || {};
+
+    if (!email || !password) {
+        return res.status(400).json({ message: "Please provide email and password." });
+    }
 
     const isUserExists = await userModel.findOne({email});
     
@@ -88,17 +104,18 @@ async function loginUserController(req,res){
     const isPasswordValid =await bcrypt.compare(password,user.password);
 
     if(!isPasswordValid){
-        return res.status(400).json("Invalid Password failed to log in!!");
+        return res.status(400).json({ message: "Invalid password. Failed to log in." });
     }
 
     const token = jwt.sign({
     id:user._id,
     user:user.username}, process.env.JWT_SECRET_KEY,{expiresIn: "1d"});
 
-    res.cookie("token", token, getAuthCookieOptions(req));
+    res.cookie("token", token, getAuthCookieOptions(req, { includeMaxAge: true }));
 
     res.status(200).json({
         message:"User logged in Succesfully", 
+        token,
         user:{
             user_id:user._id,
             username:user.username,
@@ -112,7 +129,7 @@ async function loginUserController(req,res){
 * @access Private
 */
 async function logoutUserController(req,res){
-    const token = req.cookies.token;
+    const token = extractToken(req);
     const cookieOptions = getAuthCookieOptions(req);
 
     if (token) {
@@ -128,7 +145,11 @@ async function logoutUserController(req,res){
 
 async function GetMeController(req,res){
     const user = await userModel.findById(req.user.id);
-    res.status(201).json({
+    if (!user) {
+        return res.status(401).json({ message: "User not found" });
+    }
+
+    res.status(200).json({
         message:"User fetched successfully", 
         user:{
             user_id:user._id,

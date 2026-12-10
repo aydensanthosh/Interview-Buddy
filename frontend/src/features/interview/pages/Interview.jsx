@@ -82,7 +82,7 @@ const PreparationRoadmap = ({ plan }) => {
             <p className="card-kicker">Focus area</p>
             <h3>{day.focusArea}</h3>
             <ul>
-              {day.tasks.map((task, index) => (
+              {(Array.isArray(day.tasks) ? day.tasks : []).map((task, index) => (
                 <li key={`${task}-${index}`}>{task}</li>
               ))}
             </ul>

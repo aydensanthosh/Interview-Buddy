@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import {useNavigate, Link} from 'react-router'
+import { useNavigate, Link, Navigate } from 'react-router'
 import '../auth.form.scss'
 import { useAuth } from '../hooks/useAuth'
 const Register = () => {
@@ -10,24 +10,26 @@ const Register = () => {
   const [password, setPassword] = useState("")
   const [registrationError, setRegistrationError] = useState("")
 
-  const {loading, handleRegister} = useAuth()
+  const { user, submitting, handleRegister } = useAuth()
 
-
+  if (user) {
+    return <Navigate replace to="/" />
+  }
 
   const handleSubmit = async (e)=>{
     e.preventDefault();
     setRegistrationError("")
-    const registered = await handleRegister({username,email,password})
-    if (registered) {
+    const result = await handleRegister({username,email,password})
+    if (result.success) {
       navigate('/')
     } else {
-      setRegistrationError("Registration failed. Please try again.")
+      setRegistrationError(result.message)
     }
 
 
   }
 
-  if(loading){
+  if(submitting){
     return (
       <main className="auth-page">
         <div className="form-container">

@@ -16,6 +16,9 @@ export async function generateInterviewReport(formData) {
  */
 export async function listInterviewReports() {
   const response = await api.get('/api/interview')
+  if (!Array.isArray(response.data?.reports)) {
+    throw new Error('Unexpected response while loading past reports.')
+  }
   return response.data.reports
 }
 
@@ -26,5 +29,8 @@ export async function listInterviewReports() {
  */
 export async function getInterviewReport(interviewId) {
   const response = await api.get(`/api/interview/${interviewId}`)
+  if (!response.data?.Interview_report) {
+    throw new Error('Interview report could not be loaded.')
+  }
   return response.data.Interview_report
 }

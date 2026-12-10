@@ -28,7 +28,7 @@ const ReportHistory = ({ currentReportId, compact = false }) => {
     const loadReports = async () => {
       try {
         const reportList = await listInterviewReports()
-        if (isCurrent) setReports(reportList)
+        if (isCurrent) setReports(Array.isArray(reportList) ? reportList : [])
       } catch (requestError) {
         console.error('Failed to load interview history:', requestError)
         if (isCurrent) {

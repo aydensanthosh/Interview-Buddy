@@ -4,6 +4,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://interview-buddy-hade.onrender.com/api/:path*"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
     }
   ]
 }
