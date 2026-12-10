@@ -14,6 +14,7 @@ const errorMiddleware = require("./middlewares/error.middleware");
 app.use(express.json());
 const allowedOrigins = [
     "http://localhost:5173",
+    "https://interview-buddy-murex.vercel.app",
     process.env.FRONTEND_URL,
 ].filter(Boolean);
 
