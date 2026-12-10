@@ -2,6 +2,17 @@ const userModel = require('../models/user.model');
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken');
 const blackListTokenModel = require('../models/blacklist.model');
+
+function getAuthCookieOptions(req) {
+    const isSecure = req.secure || req.get('x-forwarded-proto') === 'https';
+    return {
+        httpOnly: true,
+        secure: isSecure,
+        sameSite: isSecure ? 'none' : 'lax',
+        path: '/',
+    };
+}
+
 /**
  * @name registerUserController
  * @description Register a new user, expecs username email and passwords and returns and error if not there. creates a token for the user and sets it into the to browsers cookies.
@@ -46,7 +57,7 @@ const token = jwt.sign({
     id:user._id,
     user:username}, process.env.JWT_SECRET_KEY,{expiresIn: "1d"})
 
-res.cookie("token", token)
+res.cookie("token", token, getAuthCookieOptions(req))
 
 return res.status(201).json({
     Message:"User Registered Successfully!!",
@@ -84,7 +95,7 @@ async function loginUserController(req,res){
     id:user._id,
     user:user.username}, process.env.JWT_SECRET_KEY,{expiresIn: "1d"});
 
-    res.cookie("token",token);
+    res.cookie("token", token, getAuthCookieOptions(req));
 
     res.status(200).json({
         message:"User logged in Succesfully", 
@@ -102,16 +113,13 @@ async function loginUserController(req,res){
 */
 async function logoutUserController(req,res){
     const token = req.cookies.token;
+    const cookieOptions = getAuthCookieOptions(req);
 
-    if(!token){
-        return res.status(400).json({message:"No token found in cookies"});
+    if (token) {
+        await blackListTokenModel.create({ token });
     }
 
-    // Add the token to the blacklist
-    await blackListTokenModel.create({ token });
-
-    // Clear the cookie
-    res.clearCookie("token", { path: '/' });
+    res.clearCookie("token", cookieOptions);
 
     return res.status(200).json({ message: "User logged out successfully" });
 }

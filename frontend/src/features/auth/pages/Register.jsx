@@ -8,6 +8,7 @@ const Register = () => {
   const [username, setUsername] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [registrationError, setRegistrationError] = useState("")
 
   const {loading, handleRegister} = useAuth()
 
@@ -15,8 +16,13 @@ const Register = () => {
 
   const handleSubmit = async (e)=>{
     e.preventDefault();
-    await handleRegister({username,email,password}) 
-    navigate('/')
+    setRegistrationError("")
+    const registered = await handleRegister({username,email,password})
+    if (registered) {
+      navigate('/')
+    } else {
+      setRegistrationError("Registration failed. Please try again.")
+    }
 
 
   }
@@ -47,6 +53,7 @@ const Register = () => {
             <h1>Create your account</h1>
             <p>Set up your profile and start preparing for what comes next.</p>
           </div>
+          {registrationError && <p className="auth-error" role="alert">{registrationError}</p>}
           <div className="input-group">
             <label htmlFor="username">Username</label>
             <input

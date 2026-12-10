@@ -13,11 +13,11 @@ const Login = () => {
   const handleSubmit = async (e)=>{
     e.preventDefault();
     setLoginError("")
-    const loggedIn = await handleLogin({email,password})
-    if (loggedIn) {
+    const result = await handleLogin({email,password})
+    if (result.success) {
       navigate('/')
     } else {
-      setLoginError("Login failed. Please check your credentials and try again.")
+      setLoginError(result.message)
     }
   }
 
